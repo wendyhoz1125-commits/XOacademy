@@ -715,3 +715,37 @@
   outline: 3px solid var(--hero-accent);
   outline-offset: 2px;
 }
+
+/* Screenshots open full screen. */
+.article-body .shot-open {
+  position: relative;
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+.article-body .shot-open:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: -3px;
+}
+.article-body .shot-hint {
+  position: absolute;
+  right: 0.625rem;
+  bottom: 0.625rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgb(35 42 39 / 0.9);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+}
+@media (hover: hover) {
+  .article-body .shot-hint {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .article-body .shot-open:hover .shot-hint,
+  .article-body .shot-open:focus-visible .shot-hint {
+    opacity: 1;
+  }
+}

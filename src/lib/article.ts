@@ -455,7 +455,14 @@ export function normalizeArticle(raw: string, articleTitle = 'Video tutorial') {
     const parent = img.parentElement
     const alone = parent?.tagName === 'P' && parent.children.length === 1 && !parent.textContent?.trim()
     ;(alone ? parent : img).replaceWith(frame)
-    frame.append(img)
+    // The picture is a button so it can be opened full screen with a click or the keyboard (see ArticleBody).
+    const open = doc.createElement('button')
+    open.type = 'button'
+    open.className = 'shot-open'
+    open.setAttribute('aria-label', 'Enlarge image: ' + img.getAttribute('alt'))
+    open.append(img)
+    open.insertAdjacentHTML('beforeend', '<span class="shot-hint" aria-hidden="true">Click to enlarge</span>')
+    frame.append(open)
   }
 
   wrapSections(doc)

@@ -1,6 +1,7 @@
 import { ArrowRight, Clock3, PlayCircle } from 'lucide-react'
-import { Fragment, useEffect, useMemo, useRef } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { ImageViewer, type ViewerImage } from '@/components/ImageViewer'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import {
   Breadcrumb,
@@ -209,6 +210,9 @@ export function ArticleBody({ html, title, gradient }: { html: string; title?: s
   const markup = useMemo(() => ({ __html: normalizeArticle(html, title).html }), [html, title])
   const root = useRef<HTMLDivElement>(null)
   const consent = useVideoConsent()
+  const [image, setImage] = useState<ViewerImage | null>(null)
+  const [viewing, setViewing] = useState(false)
+  const opener = useRef<HTMLElement | null>(null)
 
   // Thumbnails come from YouTube too, so they appear only with consent. Withdrawing it restores the plain covers.
   useEffect(() => {
@@ -232,6 +236,14 @@ export function ArticleBody({ html, title, gradient }: { html: string; title?: s
 
   const onClick = (event: React.MouseEvent) => {
     const target = event.target as Element
+    const shot = target.closest<HTMLButtonElement>('button.shot-open')
+    const picture = shot?.querySelector('img')
+    if (shot && picture) {
+      opener.current = shot
+      setImage({ src: picture.src, alt: picture.alt })
+      setViewing(true)
+      return
+    }
     const choice = target.closest<HTMLButtonElement>('button[data-consent]')
     if (choice) {
       const video = choice.closest('.video')
@@ -251,7 +263,12 @@ export function ArticleBody({ html, title, gradient }: { html: string; title?: s
     else askConsent(cover)
   }
 
-  return <div ref={root} className="article-body" onClick={onClick} style={gradient ? ({ '--art': gradient } as React.CSSProperties) : undefined} dangerouslySetInnerHTML={markup} />
+  return (
+    <>
+      <div ref={root} className="article-body" onClick={onClick} style={gradient ? ({ '--art': gradient } as React.CSSProperties) : undefined} dangerouslySetInnerHTML={markup} />
+      {image && <ImageViewer key={image.src} image={image} open={viewing} onClose={() => setViewing(false)} returnFocus={opener} />}
+    </>
+  )
 }
 
 const navRow = 'flex min-h-11 items-center justify-between gap-3 rounded-md px-3 py-2.5 text-[15px] font-medium text-[#434b47] hover:bg-muted'
