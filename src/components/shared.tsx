@@ -1,5 +1,5 @@
 import { ArrowRight, Clock3, PlayCircle } from 'lucide-react'
-import { Fragment, useEffect, useMemo } from 'react'
+import { Fragment, useEffect, useMemo, useRef } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import {
@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/breadcrumb'
 import { normalizeArticle } from '@/lib/article'
 import { articles, articlesIn, categories, categoryArt, getCategory, groupsFor, pluralArticles, type Article } from '@/lib/content'
+import { hasVideoConsent, setVideoConsent, useVideoConsent } from '@/lib/consent'
 import { cn } from '@/lib/utils'
 
 // Same destination as "Log In" on xoscheduler.com.
@@ -176,9 +177,81 @@ export function TaskList({ items }: { items: Article[] }) {
   )
 }
 
-export function ArticleBody({ html, gradient }: { html: string; gradient?: string }) {
-  const body = useMemo(() => normalizeArticle(html).html, [html])
-  return <div className="article-body" style={gradient ? ({ '--art': gradient } as React.CSSProperties) : undefined} dangerouslySetInnerHTML={{ __html: body }} />
+function startVideo(cover: HTMLButtonElement) {
+  const player = document.createElement('iframe')
+  player.src = cover.dataset.src ?? ''
+  player.title = cover.dataset.title ?? 'Video'
+  player.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen'
+  player.allowFullscreen = true
+  player.referrerPolicy = 'strict-origin-when-cross-origin'
+  cover.replaceWith(player)
+  player.focus()
+}
+
+// Shown over a video the first time someone presses play.
+function askConsent(cover: HTMLButtonElement) {
+  const panel = document.createElement('div')
+  panel.className = 'video-consent'
+  panel.setAttribute('role', 'group')
+  panel.setAttribute('aria-label', 'Video consent')
+  panel.innerHTML =
+    '<p class="video-consent-title">Allow YouTube to play this video?</p>' +
+    '<p>YouTube will receive data such as your IP address and may store cookies or similar data on your device. ' +
+    '<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a></p>' +
+    '<div class="video-consent-actions"><button type="button" data-consent="accept">Accept and play</button><button type="button" data-consent="cancel">Not now</button></div>'
+  cover.hidden = true
+  cover.after(panel)
+  panel.querySelector('button')?.focus()
+}
+
+export function ArticleBody({ html, title, gradient }: { html: string; title?: string; gradient?: string }) {
+  // Memoised as an object so a re-render never rewrites the markup and stops a video that is playing.
+  const markup = useMemo(() => ({ __html: normalizeArticle(html, title).html }), [html, title])
+  const root = useRef<HTMLDivElement>(null)
+  const consent = useVideoConsent()
+
+  // Thumbnails come from YouTube too, so they appear only with consent. Withdrawing it restores the plain covers.
+  useEffect(() => {
+    const body = root.current
+    if (!body) return
+    if (!consent) {
+      if (body.querySelector('.video iframe, .video-poster')) body.innerHTML = markup.__html
+      return
+    }
+    body.querySelectorAll<HTMLButtonElement>('button.video-cover[data-poster]').forEach((cover) => {
+      cover.parentElement?.querySelector('.video-consent')?.remove()
+      cover.hidden = false
+      if (cover.querySelector('.video-poster')) return
+      const poster = document.createElement('img')
+      poster.className = 'video-poster'
+      poster.alt = ''
+      poster.src = cover.dataset.poster ?? ''
+      cover.prepend(poster)
+    })
+  }, [consent, markup])
+
+  const onClick = (event: React.MouseEvent) => {
+    const target = event.target as Element
+    const choice = target.closest<HTMLButtonElement>('button[data-consent]')
+    if (choice) {
+      const video = choice.closest('.video')
+      const cover = video?.querySelector<HTMLButtonElement>('button.video-cover')
+      choice.closest('.video-consent')?.remove()
+      if (!cover) return
+      cover.hidden = false
+      if (choice.dataset.consent === 'accept') {
+        setVideoConsent(true)
+        startVideo(cover)
+      } else cover.focus()
+      return
+    }
+    const cover = target.closest<HTMLButtonElement>('button.video-cover')
+    if (!cover?.dataset.src) return
+    if (hasVideoConsent()) startVideo(cover)
+    else askConsent(cover)
+  }
+
+  return <div ref={root} className="article-body" onClick={onClick} style={gradient ? ({ '--art': gradient } as React.CSSProperties) : undefined} dangerouslySetInnerHTML={markup} />
 }
 
 const navRow = 'flex min-h-11 items-center justify-between gap-3 rounded-md px-3 py-2.5 text-[15px] font-medium text-[#434b47] hover:bg-muted'

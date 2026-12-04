@@ -327,7 +327,42 @@ function enrichParagraphs(doc: Document) {
   }
 }
 
-export function normalizeArticle(raw: string) {
+// Reads a YouTube embed address into the address to play and, for single videos, its thumbnail.
+function youtubeSource(src: string) {
+  let url: URL
+  try {
+    url = new URL(src)
+  } catch {
+    return null
+  }
+  if (!/(^|\.)youtube(-nocookie)?\.com$/.test(url.hostname) || !url.pathname.startsWith('/embed/')) return null
+  const id = url.pathname.slice('/embed/'.length)
+  url.hostname = 'www.youtube-nocookie.com'
+  url.searchParams.set('autoplay', '1')
+  url.searchParams.set('rel', '0')
+  url.searchParams.set('playsinline', '1')
+  return { play: url.toString(), poster: id && id !== 'videoseries' ? `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg` : null }
+}
+
+// The site's own cover for a video. YouTube only loads when someone presses play (see ArticleBody).
+function videoCover(doc: Document, source: { play: string; poster: string | null }, title: string) {
+  const button = doc.createElement('button')
+  button.type = 'button'
+  button.className = 'video-cover'
+  button.setAttribute('data-src', source.play)
+  button.setAttribute('data-title', `Video: ${title}`)
+  button.setAttribute('aria-label', `Play video: ${title}`)
+  if (source.poster) button.setAttribute('data-poster', source.poster)
+  button.insertAdjacentHTML(
+    'beforeend',
+    '<span class="video-shade"></span><span class="video-play"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span>' +
+      '<span class="video-info"><span class="video-kicker">XO Academy · Video tutorial</span><span class="video-title"></span></span>',
+  )
+  button.querySelector('.video-title')!.textContent = title
+  return button
+}
+
+export function normalizeArticle(raw: string, articleTitle = 'Video tutorial') {
   const clean = DOMPurify.sanitize(raw, {
     ADD_TAGS: ['iframe'],
     ADD_ATTR: ['allow', 'allowfullscreen', 'referrerpolicy'],
@@ -390,21 +425,25 @@ export function normalizeArticle(raw: string) {
   groupSteps(doc)
   enrichParagraphs(doc)
 
-  for (const iframe of Array.from(doc.body.querySelectorAll('iframe'))) {
-    // Name the video after the closest heading above it, or after the article's first heading.
-    let previous = iframe.previousElementSibling
-    while (previous && !/^H[23]$/.test(previous.tagName)) previous = previous.previousElementSibling
-    const label = previous?.textContent ?? 'tutorial'
-    iframe.setAttribute('title', `Video: ${label}`)
-    iframe.setAttribute('loading', 'lazy')
-    iframe.removeAttribute('class')
+  const frames = Array.from(doc.body.querySelectorAll('iframe'))
+  frames.forEach((iframe, index) => {
+    const title = frames.length > 1 ? `${articleTitle} (${index + 1} of ${frames.length})` : articleTitle
     const wrapper = doc.createElement('div')
     wrapper.className = 'video'
     iframe.before(wrapper)
+    const source = youtubeSource(iframe.getAttribute('src') ?? '')
+    if (source) {
+      wrapper.append(videoCover(doc, source, title))
+      iframe.remove()
+      return
+    }
+    iframe.setAttribute('title', `Video: ${title}`)
+    iframe.setAttribute('loading', 'lazy')
+    iframe.removeAttribute('class')
     wrapper.append(iframe)
-  }
+  })
 
-  for (const img of Array.from(doc.body.querySelectorAll('img'))) {
+  for (const img of Array.from(doc.body.querySelectorAll('img:not(.video-poster)'))) {
     // Screenshots load right away: lazy images have no height until they load, so the page jumps and they look missing.
     img.setAttribute('decoding', 'async')
     img.removeAttribute('loading')

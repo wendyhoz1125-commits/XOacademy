@@ -5,6 +5,7 @@ import { SearchBox } from '@/components/SearchBox'
 import { CategoryArticleNav, CategoryNav, GridMotif, PageContainer, XoMark } from '@/components/shared'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { setVideoConsent, useVideoConsent } from '@/lib/consent'
 import { getArticle } from '@/lib/content'
 import { cn } from '@/lib/utils'
 
@@ -64,6 +65,7 @@ function SiteHeader() {
 }
 
 function SiteFooter() {
+  const videoConsent = useVideoConsent()
   return (
     <footer className="on-dark relative overflow-hidden bg-primary text-primary-foreground">
       <GridMotif className="absolute top-1/2 right-4 size-[68px] -translate-y-1/2 text-white opacity-25 md:right-8 md:size-[84px]" />
@@ -72,7 +74,14 @@ function SiteFooter() {
           <XoMark className="h-4.5 w-9" />
           <span className="font-heading text-xl">Academy</span>
         </span>
-        <span className="text-xs text-[#c4ccc8]">© {new Date().getFullYear()} XO Scheduler</span>
+        <span className="flex flex-col gap-1 text-xs text-[#c4ccc8] md:flex-row md:items-center md:gap-5">
+          {videoConsent && (
+            <button type="button" onClick={() => setVideoConsent(false)} className="min-h-11 self-start text-left underline underline-offset-4 hover:text-white md:self-auto">
+              Withdraw video consent
+            </button>
+          )}
+          <span>© {new Date().getFullYear()} XO Scheduler</span>
+        </span>
       </PageContainer>
     </footer>
   )

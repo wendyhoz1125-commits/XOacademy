@@ -58,7 +58,7 @@ export function Category() {
                     {article.title}
                   </AccordionTrigger>
                   <AccordionContent className="px-5 pt-1 pb-5 text-base">
-                    <ArticleBody html={article.html} />
+                    <ArticleBody html={article.html} title={article.title} />
                   </AccordionContent>
                 </AccordionItem>
               ))}

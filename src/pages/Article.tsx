@@ -68,7 +68,7 @@ export function Article() {
           </header>
 
           <div className="mt-7">
-            <ArticleBody html={article.html} gradient={categoryArt(article.categorySlug).gradient} />
+            <ArticleBody html={article.html} title={article.title} gradient={categoryArt(article.categorySlug).gradient} />
           </div>
 
           <nav aria-label="More in this category" className="mt-14 grid gap-3 sm:grid-cols-2">
