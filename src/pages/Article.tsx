@@ -77,13 +77,13 @@ export function Article() {
             </div>
           </header>
 
-          {long && <TocAccordion key={article.slug} headings={headings} className="mt-5" />}
+          {long && <TocAccordion key={`toc-${article.slug}`} headings={headings} className="mt-5" />}
 
           <div className="mt-7">
             <ArticleBody html={article.html} title={article.title} gradient={categoryArt(article.categorySlug).gradient} />
           </div>
 
-          <ArticleFeedback key={article.slug} slug={article.slug} />
+          <ArticleFeedback key={`feedback-${article.slug}`} slug={article.slug} />
 
           <nav aria-label="More in this category" className="mt-10 grid gap-3 sm:grid-cols-2">
             <SiblingLink article={siblings[index - 1]} direction="previous" />
