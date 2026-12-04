@@ -11,6 +11,17 @@ type Match = { exact: boolean; words: Map<string, number> }
 const WEIGHTS = { title: 10, excerpt: 4, body: 1 }
 const FUZZY_QUALITY = 0.4
 
+// How well a title answers one word of the query.
+const TITLE_QUALITY = { word: 1, corrected: 0.9, related: 0.8, inside: 0.3 }
+
+// Words that say nothing about the subject. They are ignored unless the query has nothing else.
+const STOP_WORDS = new Set('a an and are can do does for how i in is it my of on or the to what with'.split(' '))
+
+// Adding something is covered by the "New Resource – …" articles.
+const RELATED: Record<string, string[]> = { add: ['new'], adding: ['new'], create: ['new'], creating: ['new'] }
+
+const singular = (token: string) => (token.length > 3 && token.endsWith('s') && !token.endsWith('ss') ? token.slice(0, -1) : null)
+
 const normalize = (text: string) =>
   text
     .normalize('NFD')
@@ -18,6 +29,12 @@ const normalize = (text: string) =>
     .toLowerCase()
 
 const tokenize = (text: string) => normalize(text).split(/[^a-z0-9]+/).filter(Boolean)
+
+function subjectWords(query: string) {
+  const tokens = tokenize(query)
+  const subject = tokens.filter((token) => !STOP_WORDS.has(token))
+  return subject.length ? subject : tokens
+}
 
 // One spelling for both variants. Applied to queries and articles alike.
 function canonical(word: string) {
@@ -77,6 +94,7 @@ export function createSearch<T extends Document>(documents: T[]) {
   const entries = documents.map((document) => ({
     document,
     title: index(document.title),
+    titleLength: tokenize(document.title).length,
     excerpt: index(document.excerpt),
     body: index(document.plainText),
   }))
@@ -87,13 +105,14 @@ export function createSearch<T extends Document>(documents: T[]) {
     const cached = cache.get(token)
     if (cached) return cached
     const wanted = canonical(token)
+    const one = singular(token)
     const words = new Map<string, number>()
 
     for (const [key, word] of vocabulary) {
       // A joined pair counts only when what was typed reaches into the second word.
       const hit = word.joined
         ? token.length > word.display.indexOf(' ') + 1 && (word.raw.startsWith(token) || word.canonical.startsWith(wanted))
-        : word.raw.includes(token) || word.canonical.includes(wanted)
+        : word.raw.includes(token) || word.canonical.includes(wanted) || word.raw === one
       if (hit) words.set(key, 0)
     }
     const exact = words.size > 0
@@ -130,25 +149,41 @@ export function createSearch<T extends Document>(documents: T[]) {
     return false
   }
 
+  function titleQuality(title: Set<string>, token: string, { exact, words }: Match) {
+    let quality = 0
+    for (const key of title) {
+      if (!words.has(key)) continue
+      const word = vocabulary.get(key)!
+      const fromStart = word.raw.startsWith(token) || word.canonical.startsWith(canonical(token)) || word.raw === singular(token)
+      quality = Math.max(quality, !exact ? TITLE_QUALITY.corrected : fromStart ? TITLE_QUALITY.word : TITLE_QUALITY.inside)
+    }
+    if (RELATED[token]?.some((word) => title.has(word))) quality = Math.max(quality, TITLE_QUALITY.related)
+    return quality
+  }
+
+  // Titles come first: an article whose title answers more of the query always ranks above one that
+  // only mentions it in the text. The text decides between titles that answer it equally well.
   function search(query: string): T[] {
-    const found = tokenize(query).map(matchToken)
+    const found = subjectWords(query).map((token) => ({ token, match: matchToken(token) }))
     if (!found.length) return []
     return entries
-      .map((entry) => {
+      .flatMap((entry) => {
+        let inTitle = 0
         let score = 0
-        for (const { exact, words } of found) {
+        for (const { token, match } of found) {
+          const title = titleQuality(entry.title, token, match)
           const points =
-            (matches(entry.title, words) ? WEIGHTS.title : 0) +
-            (matches(entry.excerpt, words) ? WEIGHTS.excerpt : 0) +
-            (matches(entry.body, words) ? WEIGHTS.body : 0)
-          if (!points) return { entry, score: 0 }
-          score += points * (exact ? 1 : FUZZY_QUALITY)
+            title * WEIGHTS.title +
+            (matches(entry.excerpt, match.words) ? WEIGHTS.excerpt : 0) +
+            (matches(entry.body, match.words) ? WEIGHTS.body : 0)
+          if (!points) return []
+          inTitle += title
+          score += points * (match.exact ? 1 : FUZZY_QUALITY)
         }
-        return { entry, score }
+        return [{ document: entry.document, inTitle: Math.round(inTitle * 10), score, focus: inTitle / (entry.titleLength || 1) }]
       })
-      .filter((result) => result.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .map((result) => result.entry.document)
+      .sort((a, b) => b.inTitle - a.inTitle || b.score - a.score || b.focus - a.focus)
+      .map((result) => result.document)
   }
 
   // The query as it was understood, when something in it had to be corrected; otherwise null.
@@ -161,7 +196,7 @@ export function createSearch<T extends Document>(documents: T[]) {
     const fixed = tokenize(query).map((token) => {
       const { exact, words } = matchToken(token)
       const candidates = [...words].map(([key, d]) => ({ ...vocabulary.get(key)!, d }))
-      if (!candidates.length || candidates.some((word) => !word.joined && word.raw.includes(token))) return token
+      if (!candidates.length || candidates.some((word) => !word.joined && (word.raw.includes(token) || word.raw === singular(token)))) return token
       // A different spelling or a joined word counts as a correction too.
       candidates.sort(
         (a, b) =>
@@ -179,7 +214,7 @@ export function createSearch<T extends Document>(documents: T[]) {
   // The words to mark in titles and passages, including the corrected ones.
   function highlightTerms(query: string): string[] {
     const terms = new Set<string>()
-    for (const token of tokenize(query)) {
+    for (const token of subjectWords(query)) {
       const { exact, words } = matchToken(token)
       if (exact) terms.add(token)
       for (const key of words.keys()) {
