@@ -152,11 +152,12 @@ const GROUPS: Record<string, { title: string; count: number }[]> = {
   ],
 }
 
+// Everyday jobs that the "Popular" searches on the home page do not already cover.
 export const COMMON_TASK_SLUGS = [
-  'handling-a-sick-instructor-reassigning-a-class',
-  'scheduling-run-the-xo-optimizer',
-  'new-resource-instructor',
-  'work-rules-define-duty-limits-and-rest-periods',
+  'import-resources-to-xo',
+  'create-a-curriculum-overview',
+  'time-slots-organizing-simulator-availability',
+  'how-to-manage-daily-events-and-presets',
 ]
 
 export const POPULAR_SEARCHES = ['Sick instructor', 'Run the optimizer', 'Work rules', 'Qualifications']
