@@ -25,18 +25,18 @@ export function Home() {
       {/* Only the decoration is clipped, so the search suggestions can extend below the banner. */}
       <section className="on-dark relative z-10 bg-hero text-white" style={{ backgroundImage: heroGlow }}>
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <GridMotif className="absolute -top-8 -right-24 size-80 text-hero-accent opacity-20 md:-right-10 md:size-[520px]" />
+          <GridMotif className="absolute -top-8 -right-24 size-80 text-hero-accent opacity-20 md:-right-10 md:size-[520px] lg:-top-6 lg:size-[340px]" />
         </div>
-        <PageContainer className="relative py-12 md:py-24">
+        <PageContainer className="relative py-12 md:py-24 lg:pt-7 lg:pb-5">
           <p className="text-xs font-semibold tracking-[0.08em] text-hero-accent uppercase md:text-[13px]">XO Scheduler · Help center</p>
-          <h1 className="mt-4 max-w-3xl font-heading text-4xl leading-[42px] tracking-[-0.03em] md:text-6xl md:leading-[64px]">
+          <h1 className="mt-4 max-w-3xl font-heading text-4xl leading-[42px] tracking-[-0.03em] md:text-6xl md:leading-[64px] lg:mt-3 lg:max-w-none lg:text-5xl lg:leading-[56px]">
             What Would You Like to Learn Today?
           </h1>
-          <p className="mt-5 max-w-2xl text-lg text-hero-muted">
+          <p className="mt-5 max-w-2xl text-base text-hero-muted lg:mt-2 lg:max-w-3xl lg:text-[15px] lg:leading-6">
             Explore guides and resources to get to know XO Scheduler, understand its features, and make the most of its tools for scheduling simulators, instructors, and classrooms.
           </p>
-          <SearchBox variant="hero" className="mt-8 max-w-[680px]" />
-          <p className="mt-4 text-sm text-hero-muted">
+          <SearchBox variant="hero" className="mt-8 max-w-[680px] lg:mt-5" />
+          <p className="mt-4 text-sm text-hero-muted lg:mt-1">
             Popular:{' '}
             {POPULAR_SEARCHES.slice(0, 3).map((term, i) => (
               <span key={term}>
@@ -50,7 +50,7 @@ export function Home() {
         </PageContainer>
       </section>
 
-      <PageContainer className="space-y-14 py-12 md:space-y-[72px] md:py-[72px]">
+      <PageContainer className="space-y-14 py-12 md:space-y-[72px] md:py-[72px] lg:pt-6">
         <section aria-labelledby="sections-title">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 id="sections-title" className="font-heading text-2xl leading-8 tracking-[-0.02em] md:text-[32px] md:leading-10">
@@ -78,7 +78,7 @@ export function Home() {
             ))}
           </ol>
 
-          <ol className="mt-7 hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+          <ol className="mt-7 hidden gap-5 sm:grid sm:grid-cols-2 lg:mt-4 lg:grid-cols-3">
             {categories.map((category) => (
               <li key={category.slug} className="flex">
                 <Link
