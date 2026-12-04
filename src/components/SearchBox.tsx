@@ -2,7 +2,7 @@ import { Clock3, Search, X } from 'lucide-react'
 import { useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Input } from '@/components/ui/input'
-import { getArticle, getCategory, highlight, POPULAR_SEARCHES, searchArticles, type Article } from '@/lib/content'
+import { getArticle, getCategory, highlight, POPULAR_SEARCHES, searchArticles, searchCorrection, type Article } from '@/lib/content'
 import { getRecent } from '@/lib/recent'
 import { cn } from '@/lib/utils'
 
@@ -53,6 +53,7 @@ export function SearchBox({
 
   const q = query.trim()
   const results = useMemo(() => searchArticles(q), [q])
+  const corrected = useMemo(() => (q.length >= 2 ? searchCorrection(q) : null), [q])
   const recent = useMemo(() => (open ? getRecent().map(getArticle).filter((a): a is Article => Boolean(a)) : []), [open])
   const typing = q.length >= 2
   const showPanel = suggest && open && (typing || q.length === 0)
@@ -162,7 +163,7 @@ export function SearchBox({
           {typing ? (
             results.length > 0 ? (
               <>
-                <p className="px-5 pt-3.5 pb-1.5 text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">Articles</p>
+                <p className="px-5 pt-3.5 pb-1.5 text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">{corrected ? `Articles for “${corrected}”` : 'Articles'}</p>
                 <ul className="max-h-[60vh] overflow-y-auto px-2 pb-2">
                   {results.slice(0, MAX_SUGGESTIONS).map((article) => (
                     <li key={article.slug}>

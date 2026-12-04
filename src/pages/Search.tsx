@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Highlighted, SearchBox } from '@/components/SearchBox'
 import { CategoryArt, CategoryNav, Crumbs, PageContainer, useTitle } from '@/components/shared'
-import { getCategory, POPULAR_SEARCHES, searchArticles, snippet, type Article } from '@/lib/content'
+import { getCategory, POPULAR_SEARCHES, searchArticles, searchCorrection, snippet, type Article } from '@/lib/content'
 import { cn } from '@/lib/utils'
 
 const PER_PAGE = 10
@@ -54,6 +54,7 @@ export function Search() {
   useTitle(query ? `Search: ${query}` : 'Search')
 
   const all = useMemo(() => searchArticles(query), [query])
+  const corrected = useMemo(() => searchCorrection(query), [query])
   const results = filter ? all.filter((a) => a.categorySlug === filter) : all
   const pageCount = Math.max(1, Math.ceil(results.length / PER_PAGE))
   const page = Math.min(Math.max(1, Number.isFinite(pageParam) ? pageParam : 1), pageCount)
@@ -79,12 +80,18 @@ export function Search() {
           <p role="status" className="mt-7 text-muted-foreground">
             {results.length > 0 ? (
               <>
-                <strong className="font-semibold text-foreground">{results.length === 1 ? '1 article' : `${results.length} articles`}</strong> match “{query}”
+                <strong className="font-semibold text-foreground">{results.length === 1 ? '1 article' : `${results.length} articles`}</strong> match “{corrected ?? query}”
                 {filter && ` in ${getCategory(filter)?.name}`}
               </>
             ) : (
               `No articles match “${query}”. Try a shorter word or a different term.`
             )}
+          </p>
+        )}
+
+        {corrected && results.length > 0 && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            Showing results for <strong className="font-semibold text-foreground">{corrected}</strong>. You searched for “{query}”.
           </p>
         )}
 

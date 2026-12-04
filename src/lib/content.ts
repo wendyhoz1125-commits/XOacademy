@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import data from '@/data/content.json'
 import { stripEmoji } from '@/lib/article'
+import { createSearch } from '@/lib/search'
 
 export type Article = {
   slug: string
@@ -152,34 +153,16 @@ export function groupOf(article: Article) {
   return { group, groups, position }
 }
 
-export function searchArticles(query: string) {
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
-  if (!terms.length) return []
-  return articles
-    .map((article) => {
-      const title = article.title.toLowerCase()
-      const excerpt = article.excerpt.toLowerCase()
-      const body = article.plainText.toLowerCase()
-      let score = 0
-      for (const term of terms) {
-        const inTitle = title.includes(term)
-        const inExcerpt = excerpt.includes(term)
-        const inBody = body.includes(term)
-        if (!inTitle && !inExcerpt && !inBody) return { article, score: 0 }
-        score += (inTitle ? 10 : 0) + (inExcerpt ? 4 : 0) + (inBody ? 1 : 0)
-      }
-      return { article, score }
-    })
-    .filter((r) => r.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .map((r) => r.article)
-}
+const engine = createSearch(articles)
+
+export const searchArticles = engine.search
+export const searchCorrection = engine.correction
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // Splits text into plain and matching parts so the UI can bold the query terms.
 export function highlight(text: string, query: string) {
-  const terms = query.trim().split(/\s+/).filter(Boolean).map(escapeRegExp)
+  const terms = engine.highlightTerms(query).map(escapeRegExp)
   if (!terms.length) return [{ text, match: false }]
   const pattern = new RegExp(`(${terms.join('|')})`, 'gi')
   return text
@@ -190,9 +173,11 @@ export function highlight(text: string, query: string) {
 
 // A short passage around the first match, like a search engine snippet.
 export function snippet(article: Article, query: string, length = 170) {
-  const term = query.trim().split(/\s+/)[0]?.toLowerCase()
-  if (term && article.excerpt.toLowerCase().includes(term)) return article.excerpt
-  const at = term ? article.plainText.toLowerCase().indexOf(term) : -1
+  const terms = engine.highlightTerms(query)
+  const excerpt = article.excerpt.toLowerCase()
+  if (terms.some((term) => excerpt.includes(term))) return article.excerpt
+  const body = article.plainText.toLowerCase()
+  const at = terms.map((term) => body.indexOf(term)).find((position) => position >= 0) ?? -1
   if (at < 0) return article.excerpt || article.plainText.slice(0, length)
   const start = Math.max(0, at - 60)
   const text = article.plainText.slice(start, start + length).trim()
