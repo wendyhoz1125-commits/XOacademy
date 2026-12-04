@@ -1,7 +1,8 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { IntroVideo } from '@/components/IntroVideo'
 import { SearchBox } from '@/components/SearchBox'
-import { CategoryArt, GridMotif, HelpBanner, PageContainer, TaskList, useTitle } from '@/components/shared'
+import { CategoryArt, GridMotif, PageContainer, TaskList, useTitle } from '@/components/shared'
 import {
   articlesIn,
   categories,
@@ -116,7 +117,7 @@ export function Home() {
           </div>
         </section>
 
-        <HelpBanner />
+        <IntroVideo />
       </PageContainer>
     </>
   )

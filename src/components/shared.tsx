@@ -12,7 +12,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { normalizeArticle } from '@/lib/article'
-import { articles, articlesIn, categories, categoryArt, getCategory, groupsFor, pluralArticles, type Article } from '@/lib/content'
+import { articlesIn, categories, categoryArt, getCategory, groupsFor, pluralArticles, type Article } from '@/lib/content'
 import { hasVideoConsent, setVideoConsent, useVideoConsent } from '@/lib/consent'
 import { cn } from '@/lib/utils'
 
@@ -352,41 +352,3 @@ export function CategoryArticleNav({ article, onNavigate }: { article: Article; 
   )
 }
 
-// Closing banner for the home page. It links nowhere; the figures come from the content, so they stay current.
-export function HelpBanner({ className }: { className?: string }) {
-  const facts = [
-    { value: categories.length, label: 'categories' },
-    { value: articles.length, label: 'articles' },
-  ]
-  return (
-    <section
-      aria-labelledby="help-title"
-      className={cn('on-dark relative overflow-hidden rounded-3xl bg-hero p-7 text-white md:p-10', className)}
-      style={{
-        backgroundImage:
-          'radial-gradient(60% 120% at 100% 0%, rgb(79 127 116 / 0.6), transparent 65%), radial-gradient(50% 120% at 0% 100%, rgb(47 93 83 / 0.7), transparent 70%)',
-      }}
-    >
-      <div className="relative max-w-2xl">
-        <p className="text-xs font-semibold tracking-[0.08em] text-hero-accent uppercase">XO Scheduler · Help center</p>
-        <h2 id="help-title" className="mt-2.5 font-heading text-2xl leading-8 tracking-[-0.02em] md:text-[32px] md:leading-10">
-          Every answer, one search away
-        </h2>
-        <p className="mt-2 text-[17px] leading-[26px] text-hero-muted">Guides for every step of your scheduling, from your first resource to daily changes.</p>
-      </div>
-      <dl className="relative mt-7 flex flex-wrap gap-x-10 gap-y-4">
-        {facts.map((fact) => (
-          <div key={fact.label}>
-            <dt className="sr-only">{fact.label}</dt>
-            <dd className="font-heading text-3xl leading-9 tracking-[-0.02em] md:text-4xl">
-              {fact.value}
-              <span className="ml-2 text-sm font-normal tracking-normal text-hero-muted" aria-hidden>
-                {fact.label}
-              </span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  )
-}

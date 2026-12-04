@@ -741,3 +741,24 @@
 .article-body h2 {
   scroll-margin-top: 2rem;
 }
+
+/* The video of the home page banner: just the player, without the article card around it. */
+.intro-video .article-body .sec {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.intro-video .article-body .sec::before {
+  display: none;
+}
+.intro-video .article-body .video {
+  margin: 0;
+  border: 1px solid rgb(255 255 255 / 0.18);
+}
+/* Until YouTube may be contacted there is no still from the video: the category colours stand in for it. */
+.intro-video .article-body .video-cover:not(:has(.video-poster)) {
+  background: var(--art);
+}
