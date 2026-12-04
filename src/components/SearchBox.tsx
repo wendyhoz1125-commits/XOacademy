@@ -158,7 +158,7 @@ export function SearchBox({
       {showPanel && (
         <div
           id={panelId}
-          className="absolute inset-x-0 top-full z-40 mt-2.5 overflow-hidden rounded-2xl border bg-popover text-left text-popover-foreground shadow-[0_18px_48px_rgb(45_52_49/0.16)]"
+          className="appear absolute inset-x-0 top-full z-40 mt-2.5 overflow-hidden rounded-2xl border bg-popover text-left text-popover-foreground shadow-[0_18px_48px_rgb(45_52_49/0.16)]"
         >
           {typing ? (
             results.length > 0 ? (

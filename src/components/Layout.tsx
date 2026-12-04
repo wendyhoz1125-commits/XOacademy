@@ -122,6 +122,10 @@ export function Layout() {
       firstRender.current = false
       return
     }
+    // A short fade tells that the page changed. Opacity only, and not for people who prefer less motion.
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      main.current?.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' })
+    }
     if (hash || navigationType === 'POP') return
     window.scrollTo(0, 0)
     main.current?.focus({ preventScroll: true })

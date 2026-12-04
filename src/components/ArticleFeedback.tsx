@@ -27,7 +27,7 @@ function CommentForm({ slug }: { slug: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 border-t pt-4">
+    <form onSubmit={submit} className="appear mt-4 border-t pt-4">
       <label htmlFor="feedback-comment" className="block font-medium">
         What was missing or unclear? <span className="font-normal text-muted-foreground">(optional)</span>
       </label>
@@ -97,7 +97,7 @@ export function ArticleFeedback({ slug }: { slug: string }) {
             >
               <Icon aria-hidden data-icon="inline-start" />
               {label}
-              {vote === option && <Check aria-hidden data-icon="inline-end" />}
+              {vote === option && <Check aria-hidden data-icon="inline-end" className="pop" />}
             </Button>
           ))}
         </div>

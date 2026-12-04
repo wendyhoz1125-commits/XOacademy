@@ -7,10 +7,10 @@ import { cn } from '@/lib/utils'
 
 const PER_PAGE = 10
 
-function Result({ article, query }: { article: Article; query: string }) {
+function Result({ article, query, index }: { article: Article; query: string; index: number }) {
   const category = getCategory(article.categorySlug)
   return (
-    <li className="border-b py-6">
+    <li className="rise border-b py-6" style={{ '--i': Math.min(index, 6) } as React.CSSProperties}>
       <div className="flex items-start gap-6">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2.5">
@@ -94,8 +94,8 @@ export function Search() {
 
         {visible.length > 0 && (
           <ol className="mt-2">
-            {visible.map((article) => (
-              <Result key={article.slug} article={article} query={query} />
+            {visible.map((article, index) => (
+              <Result index={index} key={article.slug} article={article} query={query} />
             ))}
           </ol>
         )}

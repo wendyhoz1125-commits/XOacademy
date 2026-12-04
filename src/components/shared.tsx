@@ -51,7 +51,7 @@ export function GridMotif({ className }: { className?: string }) {
       <path d="M130 130l40 40M170 130l-40 40M30 130l40 40M70 130l-40 40M230 130l40 40M270 130l-40 40" strokeLinecap="round" strokeWidth="4" />
       <circle cx="250" cy="50" r="20" strokeWidth="4" />
       <circle cx="250" cy="250" r="20" strokeWidth="4" />
-      <path d="M16 150h268" strokeLinecap="round" strokeWidth="3.5" />
+      <path className="motif-win" pathLength={1} d="M16 150h268" strokeLinecap="round" strokeWidth="3.5" />
     </svg>
   )
 }
@@ -163,7 +163,7 @@ export function TaskList({ items }: { items: Article[] }) {
     <ul className="border-t">
       {items.map((article) => (
         <li key={article.slug} className="border-b">
-          <Link to={`/articles/${article.slug}`} className="group flex min-h-11 items-center justify-between gap-4 px-1 py-4 focus-visible:-outline-offset-2">
+          <Link to={`/articles/${article.slug}`} className="task-row group flex min-h-11 items-center justify-between gap-4 rounded-lg px-1 py-4 focus-visible:-outline-offset-2">
             <span className="min-w-0">
               <span className="block font-medium group-hover:underline group-hover:underline-offset-4">{article.title}</span>
               <span className="mt-0.5 block text-sm font-medium text-brand">{getCategory(article.categorySlug)?.name}</span>

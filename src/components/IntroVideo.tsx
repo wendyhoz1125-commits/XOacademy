@@ -17,7 +17,7 @@ export function IntroVideo() {
   return (
     <section
       aria-labelledby="intro-title"
-      className="on-dark relative grid items-center gap-6 overflow-hidden rounded-3xl bg-hero p-4 text-white md:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-10"
+      className="reveal on-dark relative grid items-center gap-6 overflow-hidden rounded-3xl bg-hero p-4 text-white md:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-10"
       style={{
         backgroundImage:
           'radial-gradient(60% 120% at 100% 0%, rgb(79 127 116 / 0.6), transparent 65%), radial-gradient(50% 120% at 0% 100%, rgb(47 93 83 / 0.7), transparent 70%)',

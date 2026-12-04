@@ -29,15 +29,15 @@ export function Home() {
           <GridMotif className="absolute -top-8 -right-24 size-80 text-hero-accent opacity-20 md:-right-10 md:size-[520px] lg:-top-6 lg:size-[340px]" />
         </div>
         <PageContainer className="relative py-12 md:py-24 lg:pt-7 lg:pb-5">
-          <p className="text-xs font-semibold tracking-[0.08em] text-hero-accent uppercase md:text-[13px]">XO Scheduler · Help center</p>
-          <h1 className="mt-4 max-w-3xl font-heading text-4xl leading-[42px] tracking-[-0.03em] md:text-6xl md:leading-[64px] lg:mt-3 lg:max-w-none lg:text-5xl lg:leading-[56px]">
+          <p className="rise text-xs font-semibold tracking-[0.08em] text-hero-accent uppercase md:text-[13px]">XO Scheduler · Help center</p>
+          <h1 className="rise [--i:1] mt-4 max-w-3xl font-heading text-4xl leading-[42px] tracking-[-0.03em] md:text-6xl md:leading-[64px] lg:mt-3 lg:max-w-none lg:text-5xl lg:leading-[56px]">
             What Would You Like to Learn Today?
           </h1>
-          <p className="mt-5 max-w-2xl text-base text-hero-muted lg:mt-2 lg:max-w-3xl lg:text-[15px] lg:leading-6">
+          <p className="rise [--i:2] mt-5 max-w-2xl text-base text-hero-muted lg:mt-2 lg:max-w-3xl lg:text-[15px] lg:leading-6">
             Explore guides and resources to get to know XO Scheduler, understand its features, and make the most of its tools for scheduling simulators, instructors, and classrooms.
           </p>
-          <SearchBox variant="hero" className="mt-8 max-w-[680px] lg:mt-5" />
-          <p className="mt-4 text-sm text-hero-muted lg:mt-1">
+          <SearchBox variant="hero" className="rise [--i:3] mt-8 max-w-[680px] lg:mt-5" />
+          <p className="rise [--i:4] mt-4 text-sm text-hero-muted lg:mt-1">
             Popular:{' '}
             {POPULAR_SEARCHES.slice(0, 3).map((term, i) => (
               <span key={term}>
@@ -61,8 +61,8 @@ export function Home() {
           </div>
 
           <ol className="mt-5 space-y-3 sm:hidden">
-            {categories.map((category) => (
-              <li key={category.slug}>
+            {categories.map((category, index) => (
+              <li key={category.slug} className="rise" style={{ '--i': index + 3 } as React.CSSProperties}>
                 <Link
                   to={`/categories/${category.slug}`}
                   className="flex min-h-11 items-center gap-3.5 rounded-2xl border bg-card p-3 focus-visible:-outline-offset-2"
@@ -80,14 +80,14 @@ export function Home() {
           </ol>
 
           <ol className="mt-7 hidden gap-5 sm:grid sm:grid-cols-2 lg:mt-4 lg:grid-cols-3">
-            {categories.map((category) => (
-              <li key={category.slug} className="flex">
+            {categories.map((category, index) => (
+              <li key={category.slug} className="rise flex" style={{ '--i': index + 3 } as React.CSSProperties}>
                 <Link
                   to={`/categories/${category.slug}`}
-                  className="group flex w-full flex-col rounded-3xl border bg-card shadow-[0_1px_2px_rgb(45_52_49/0.05)] transition duration-300 hover:-translate-y-1 hover:border-[#2d3431]/25 hover:shadow-[0_20px_48px_rgb(45_52_49/0.14)] focus-visible:-outline-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                  className="cat-card group flex w-full flex-col rounded-3xl border bg-card shadow-[0_1px_2px_rgb(45_52_49/0.05)] transition duration-300 hover:-translate-y-1 hover:border-[#2d3431]/25 hover:shadow-[0_20px_48px_rgb(45_52_49/0.14)] focus-visible:-outline-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
                   <span className="relative block p-1.5">
-                    <CategoryArt slug={category.slug} className="h-28 items-start rounded-[18px] p-4 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.5)]" iconClassName="size-12 rounded-2xl bg-white/80 backdrop-blur [&_svg]:size-6" />
+                    <CategoryArt slug={category.slug} className="cat-art h-28 items-start rounded-[18px] p-4 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.5)]" iconClassName="size-12 rounded-2xl bg-white/80 backdrop-blur [&_svg]:size-6" />
                     <span aria-hidden className="absolute top-5.5 right-5.5 rounded-full bg-white/80 px-2.5 py-1 text-xs font-semibold tracking-[0.08em] text-foreground tabular-nums backdrop-blur">
                       {categoryNumber(category.slug)}
                     </span>
@@ -108,7 +108,7 @@ export function Home() {
           </ol>
         </section>
 
-        <section aria-labelledby="tasks-title">
+        <section aria-labelledby="tasks-title" className="reveal">
           <h2 id="tasks-title" className="font-heading text-2xl leading-8 tracking-[-0.02em] md:text-[32px] md:leading-10">
             Common tasks
           </h2>
