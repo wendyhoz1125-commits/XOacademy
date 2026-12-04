@@ -13,16 +13,13 @@ function Result({ article, query }: { article: Article; query: string }) {
     <li className="border-b py-6">
       <div className="flex items-start gap-6">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <CategoryArt
               slug={article.categorySlug}
               className="size-7 shrink-0 items-center justify-center rounded-full shadow-[inset_0_0_0_1px_rgb(45_52_49/0.12)]"
               iconClassName="size-7 rounded-full bg-transparent shadow-none [&_svg]:size-3.5 [&_svg]:stroke-2"
             />
-            <span className="min-w-0 text-sm leading-[18px]">
-              <span className="block font-medium">XO Academy</span>
-              <span className="block truncate text-xs text-muted-foreground">helpcenter.xoscheduler.com › {category?.name}</span>
-            </span>
+            <span className="min-w-0 truncate text-sm font-medium text-muted-foreground">{category?.name}</span>
           </div>
           <h2 className="mt-1">
             <Link
