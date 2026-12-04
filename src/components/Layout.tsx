@@ -64,9 +64,10 @@ function SiteHeader() {
   )
 }
 
-// Pages of the main XO Scheduler website, as linked from its own footer.
+// The way back into XO Scheduler, and pages of the main website as linked from its own footer.
 const FOOTER_LINKS = [
-  { label: 'XO Scheduler website', href: 'https://www.xoscheduler.com/' },
+  // The application itself: someone already signed in lands back in their session, otherwise on its sign-in page.
+  { label: 'Back to XO Scheduler', href: 'https://app.xoscheduler.com/' },
   { label: 'Contact & support', href: 'https://www.xoscheduler.com/contact' },
   { label: 'Privacy Policy', href: 'https://www.xoscheduler.com/privacy-policy' },
   { label: 'Terms of Use', href: 'https://www.xoscheduler.com/terms-of-use' },
@@ -76,7 +77,7 @@ function SiteFooter() {
   const videoConsent = useVideoConsent()
   return (
     <footer className="on-dark relative overflow-hidden bg-primary text-primary-foreground">
-      <GridMotif className="absolute right-4 bottom-4 size-[68px] text-white opacity-25 md:right-8 md:bottom-6 md:size-[84px]" />
+      <GridMotif className="absolute right-4 bottom-3 size-[68px] text-white opacity-25 md:right-8" />
       <PageContainer className="relative py-8 md:py-10">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <span className="flex items-center gap-2.5">
@@ -84,7 +85,7 @@ function SiteFooter() {
             <span className="font-heading text-xl">Academy</span>
           </span>
           <nav aria-label="XO Scheduler">
-            <ul className="flex flex-col text-sm md:flex-row md:flex-wrap md:gap-x-7">
+            <ul className="flex flex-col text-sm md:flex-row md:flex-wrap md:gap-x-7 md:pr-20 xl:pr-12">
               {FOOTER_LINKS.map((link) => (
                 <li key={link.href}>
                   <a href={link.href} className="inline-flex min-h-11 items-center text-[#e3e8e5] underline-offset-4 hover:text-white hover:underline">
@@ -95,8 +96,9 @@ function SiteFooter() {
             </ul>
           </nav>
         </div>
-        <div className="mt-4 flex flex-col gap-1 border-t border-white/15 pt-4 pr-20 text-xs text-[#c4ccc8] md:flex-row md:items-center md:justify-between md:pr-28">
-          <span>© {new Date().getFullYear()} XO Scheduler Ltd.</span>
+        {/* The right padding matches the links above and keeps clear of the decoration in the corner. */}
+        <div className="mt-4 flex flex-col gap-1 border-t border-white/15 pt-2 pr-20 text-xs text-[#c4ccc8] md:flex-row md:items-center md:justify-between xl:pr-12">
+          <span className="py-3">© {new Date().getFullYear()} XO Scheduler Ltd.</span>
           {videoConsent && (
             <button type="button" onClick={() => setVideoConsent(false)} className="min-h-11 self-start text-left underline underline-offset-4 hover:text-white md:self-auto">
               Withdraw video consent
