@@ -34,6 +34,8 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+          # Address of the administration platform that receives article feedback (repository variable).
+          VITE_FEEDBACK_URL: ${{ vars.FEEDBACK_URL }}
       # Pages has no SPA routing: serving the app as the 404 page makes direct links and reloads work.
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3

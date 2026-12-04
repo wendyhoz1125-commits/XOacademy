@@ -18,6 +18,11 @@ Then open http://localhost:5173.
 - `npm run build`: type-check and production build into `dist/`.
 - `node scripts/fetch-content.mjs`: refresh the content snapshot in `src/data/content.json` from the live help center API.
 
+## Article feedback
+
+"Was this helpful?" answers and comments are managed in the administration platform, which is built
+separately. What the site sends to it is described in [docs/feedback-api.md](docs/feedback-api.md).
+
 ## Structure
 
 - `src/pages`: home, category, article, search and 404 pages. Routes match the live site.

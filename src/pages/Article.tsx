@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ArticleFeedback } from '@/components/ArticleFeedback'
 import { TOC_MIN_SECTIONS, TocAccordion, TocSidebar } from '@/components/ArticleToc'
 import { ArticleBody, ArticleMeta, CategoryArticleNav, Crumbs, Kicker, PageContainer, useTitle } from '@/components/shared'
 import { normalizeArticle } from '@/lib/article'
@@ -82,7 +83,9 @@ export function Article() {
             <ArticleBody html={article.html} title={article.title} gradient={categoryArt(article.categorySlug).gradient} />
           </div>
 
-          <nav aria-label="More in this category" className="mt-14 grid gap-3 sm:grid-cols-2">
+          <ArticleFeedback key={article.slug} slug={article.slug} />
+
+          <nav aria-label="More in this category" className="mt-10 grid gap-3 sm:grid-cols-2">
             <SiblingLink article={siblings[index - 1]} direction="previous" />
             <SiblingLink article={siblings[index + 1]} direction="next" />
           </nav>
