@@ -15,9 +15,12 @@ function SiblingLink({ article, direction }: { article?: ArticleType; direction:
   return (
     <Link
       to={`/articles/${article.slug}`}
-      className={cn('group block min-h-11 rounded-xl border bg-card p-4.5 hover:bg-muted', isNext && 'sm:col-start-2 sm:text-right')}
+      className={cn('lift group block min-h-11 rounded-xl border bg-card p-4.5 hover:bg-muted', isNext && 'sm:col-start-2 sm:text-right')}
     >
-      <span className="block text-xs font-semibold tracking-[0.04em] text-muted-foreground uppercase">{isNext ? 'Next →' : '← Previous'}</span>
+      <span className="block text-xs font-semibold tracking-[0.04em] text-muted-foreground uppercase">{!isNext && <span aria-hidden className="nudge-back">← </span>}
+        {isNext ? 'Next' : 'Previous'}
+        {isNext && <span aria-hidden className="nudge-next"> →</span>}
+      </span>
       <span className="mt-1 block font-medium group-hover:underline group-hover:underline-offset-4">{article.title}</span>
     </Link>
   )
@@ -41,6 +44,7 @@ export function Article() {
 
   return (
     <PageContainer className="py-8 md:py-10">
+      <div aria-hidden key={`progress-${article.slug}`} className="read-progress" />
       <Crumbs
         items={[
           { label: 'Home', to: '/' },
@@ -63,8 +67,8 @@ export function Article() {
           </nav>
         </aside>
 
-        <article className="min-w-0 max-w-[720px]">
-          <header className="relative overflow-hidden rounded-3xl border p-6 md:p-9" style={{ background: categoryArt(article.categorySlug).gradient }}>
+        <article key={`article-${article.slug}`} className="article-col min-w-0 max-w-[720px]">
+          <header className="rise relative overflow-hidden rounded-3xl border p-6 md:p-9" style={{ background: categoryArt(article.categorySlug).gradient }}>
             <div aria-hidden className="absolute inset-0 bg-white/55" />
             <div className="relative">
               <Kicker className="text-[#1f4a41]">
@@ -79,7 +83,7 @@ export function Article() {
 
           {long && <TocAccordion key={`toc-${article.slug}`} headings={headings} className="mt-5" />}
 
-          <div className="mt-7">
+          <div className="rise [--i:2] mt-7">
             <ArticleBody html={article.html} title={article.title} gradient={categoryArt(article.categorySlug).gradient} />
           </div>
 

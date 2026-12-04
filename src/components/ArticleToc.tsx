@@ -57,8 +57,8 @@ function Steps({ headings, active, onNavigate }: { headings: Heading[]; active?:
               <span
                 aria-hidden
                 className={cn(
-                  'grid size-7 shrink-0 place-items-center rounded-full border bg-card text-xs font-extrabold text-brand tabular-nums',
-                  current && 'border-primary bg-primary text-primary-foreground',
+                  'grid size-7 shrink-0 place-items-center rounded-full border bg-card text-xs font-extrabold text-brand tabular-nums transition duration-300 motion-reduce:transition-none',
+                  current && 'scale-110 border-primary bg-primary text-primary-foreground',
                 )}
               >
                 {index + 1}

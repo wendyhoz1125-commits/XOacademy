@@ -10,7 +10,7 @@ const PER_PAGE = 10
 function Result({ article, query, index }: { article: Article; query: string; index: number }) {
   const category = getCategory(article.categorySlug)
   return (
-    <li className="rise border-b py-6" style={{ '--i': Math.min(index, 6) } as React.CSSProperties}>
+    <li className="rise result border-b py-6" style={{ '--i': Math.min(index, 6) } as React.CSSProperties}>
       <div className="flex items-start gap-6">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2.5">
@@ -35,7 +35,7 @@ function Result({ article, query, index }: { article: Article; query: string; in
         </div>
         <CategoryArt
           slug={article.categorySlug}
-          className="hidden h-[92px] w-[132px] shrink-0 items-center justify-center rounded-xl shadow-[inset_0_0_0_1px_rgb(45_52_49/0.08)] sm:flex"
+          className="cat-art hidden h-[92px] w-[132px] shrink-0 items-center justify-center rounded-xl shadow-[inset_0_0_0_1px_rgb(45_52_49/0.08)] sm:flex"
           iconClassName="size-11 rounded-xl [&_svg]:size-5.5"
         />
       </div>
@@ -93,7 +93,7 @@ export function Search() {
         )}
 
         {visible.length > 0 && (
-          <ol className="mt-2">
+          <ol key={`${query}|${filter}|${page}`} className="mt-2">
             {visible.map((article, index) => (
               <Result index={index} key={article.slug} article={article} query={query} />
             ))}
@@ -107,7 +107,7 @@ export function Search() {
             </span>
             <span className="flex flex-wrap gap-2">
               {page > 1 && (
-                <Link to={hrefFor({ page: page - 1 })} className="inline-flex min-h-11 items-center rounded-full border bg-card px-4 font-medium hover:bg-muted">
+                <Link to={hrefFor({ page: page - 1 })} className="lift inline-flex min-h-11 items-center rounded-full border bg-card px-4 font-medium hover:bg-muted">
                   ← Previous
                 </Link>
               )}
@@ -118,7 +118,7 @@ export function Search() {
                   aria-current={n === page ? 'page' : undefined}
                   aria-label={`Page ${n}`}
                   className={cn(
-                    'grid min-h-11 min-w-11 place-items-center rounded-full border font-semibold',
+                    'lift grid min-h-11 min-w-11 place-items-center rounded-full border font-semibold',
                     n === page ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:bg-muted',
                   )}
                 >
@@ -126,7 +126,7 @@ export function Search() {
                 </Link>
               ))}
               {page < pageCount && (
-                <Link to={hrefFor({ page: page + 1 })} className="inline-flex min-h-11 items-center rounded-full border bg-card px-4 font-medium hover:bg-muted">
+                <Link to={hrefFor({ page: page + 1 })} className="lift inline-flex min-h-11 items-center rounded-full border bg-card px-4 font-medium hover:bg-muted">
                   Next →
                 </Link>
               )}
@@ -135,14 +135,14 @@ export function Search() {
         )}
 
         {(!query || results.length === 0) && (
-          <div className="mt-10 space-y-8">
+          <div className="rise [--i:1] mt-10 space-y-8">
             <section aria-labelledby="popular-title">
               <h2 id="popular-title" className="font-heading text-xl">
                 Popular searches
               </h2>
               <div className="-mx-4 mt-3 px-4 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible">
-                {POPULAR_SEARCHES.map((term) => (
-                  <Link key={term} to={`/search?q=${encodeURIComponent(term)}`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border bg-card px-4 text-sm hover:bg-muted">
+                {POPULAR_SEARCHES.map((term, index) => (
+                  <Link key={term} to={`/search?q=${encodeURIComponent(term)}`} style={{ '--i': index } as React.CSSProperties} className="rise lift inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border bg-card px-4 text-sm hover:bg-muted">
                     {term}
                   </Link>
                 ))}

@@ -136,17 +136,17 @@ export function ArticleList({ items, start }: { items: Article[]; start?: number
   return (
     <ol className="overflow-hidden rounded-2xl border bg-card">
       {items.map((article, index) => (
-        <li key={article.slug} className="border-t first:border-t-0">
+        <li key={article.slug} className="rise border-t first:border-t-0" style={{ '--i': Math.min((start ?? 1) + index, 10) } as React.CSSProperties}>
           <Link
             to={`/articles/${article.slug}`}
-            className="group flex min-h-11 items-center gap-4 px-4 py-3.5 hover:bg-muted focus-visible:-outline-offset-2 md:px-5"
+            className="list-row group flex min-h-11 items-center gap-4 px-4 py-3.5 hover:bg-muted focus-visible:-outline-offset-2 md:px-5"
           >
             {start !== undefined && (
               <span aria-hidden className="w-6 shrink-0 text-xs text-muted-foreground tabular-nums">
                 {String(start + index).padStart(2, '0')}
               </span>
             )}
-            <span className="min-w-0 flex-1 font-medium group-hover:underline group-hover:underline-offset-4">{article.title}</span>
+            <span className="row-title min-w-0 flex-1 font-medium group-hover:underline group-hover:underline-offset-4">{article.title}</span>
             <span className="shrink-0 text-xs text-muted-foreground uppercase">
               {article.hasVideo && <span className="sr-only">Includes video, </span>}
               {article.minutes} min
@@ -280,7 +280,7 @@ export function ArticleBody({ html, title, gradient }: { html: string; title?: s
   )
 }
 
-const navRow = 'flex min-h-11 items-center justify-between gap-3 rounded-md px-3 py-2.5 text-[15px] font-medium text-[#434b47] hover:bg-muted'
+const navRow = 'nav-row flex min-h-11 items-center justify-between gap-3 rounded-md px-3 py-2.5 text-[15px] font-medium text-[#434b47] hover:bg-muted'
 const navActive = 'bg-brand/12 text-foreground shadow-[inset_0_0_0_1px_rgb(47_93_83/0.35)] hover:bg-brand/12'
 
 export function CategoryNav({ onNavigate, currentArticleCategory }: { onNavigate?: () => void; currentArticleCategory?: string }) {

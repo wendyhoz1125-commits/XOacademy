@@ -31,9 +31,9 @@ export function Category() {
           </nav>
         </aside>
 
-        <div className="min-w-0 space-y-10">
+        <div key={category.slug} className="min-w-0 space-y-10">
           <header className="flex flex-wrap items-center justify-between gap-8">
-            <div className="min-w-0 flex-[1_1_22rem]">
+            <div className="rise min-w-0 flex-[1_1_22rem]">
               <Kicker>
                 Category {categoryNumber(category.slug)} of {String(categories.length).padStart(2, '0')}
               </Kicker>
@@ -45,15 +45,15 @@ export function Category() {
             </div>
             <CategoryArt
               slug={category.slug}
-              className="hidden h-[162px] w-[300px] items-center justify-center rounded-2xl md:flex"
+              className="cat-art art-in hidden h-[162px] w-[300px] items-center justify-center rounded-2xl md:flex"
               iconClassName="size-21 rounded-3xl [&_svg]:size-10"
             />
           </header>
 
           {isFaq ? (
             <Accordion className="overflow-hidden rounded-2xl border bg-card">
-              {list.map((article) => (
-                <AccordionItem key={article.slug} value={article.slug} className="not-last:border-b">
+              {list.map((article, index) => (
+                <AccordionItem key={article.slug} value={article.slug} className="rise not-last:border-b" style={{ '--i': Math.min(index + 1, 10) } as React.CSSProperties}>
                   <AccordionTrigger heading="h2" className="min-h-11 gap-4 rounded-none px-5 py-4 text-base font-medium hover:bg-muted hover:no-underline">
                     {article.title}
                   </AccordionTrigger>
