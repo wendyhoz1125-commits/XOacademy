@@ -427,19 +427,6 @@
     padding: 2rem 2.25rem 2.25rem;
   }
 }
-.article-body .sec h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-}
-.article-body .sec h3::before {
-  content: '';
-  flex: none;
-  width: 4px;
-  height: 1.1em;
-  border-radius: 4px;
-  background: var(--brand);
-}
 .article-body .sec ol {
   display: grid;
   gap: 0.5rem;

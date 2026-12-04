@@ -33,6 +33,8 @@ export type Category = {
 
 const toPlainText = (html: string) =>
   html
+    // Dashes typed at the start of list items would otherwise show up in search passages.
+    .replace(/(<li[^>]*>\s*(?:<p[^>]*>\s*)?(?:<(?:strong|em)>\s*)?)[-–—]\s+/g, '$1')
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()

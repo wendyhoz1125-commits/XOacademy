@@ -253,6 +253,17 @@ function groupSteps(doc: Document) {
   }
 }
 
+// Authors often typed "- " at the start of items that are already in a list, which shows a dash after
+// the bullet or number. Runs after groupSteps, which reads those dashes to tell sub-items apart.
+function stripListDashes(doc: Document) {
+  for (const li of Array.from(doc.body.querySelectorAll('li'))) {
+    const text = doc.createTreeWalker(li, NodeFilter.SHOW_TEXT)
+    let node = text.nextNode()
+    while (node && !node.textContent?.trim()) node = text.nextNode()
+    if (node?.textContent) node.textContent = node.textContent.replace(/^\s*[-–—]\s+/, '')
+  }
+}
+
 // Turns patterns the authors typed by hand into visual blocks: lead paragraph, labelled callouts, examples, term lists.
 function enrichParagraphs(doc: Document) {
   const first = doc.body.firstElementChild
@@ -427,6 +438,7 @@ export function normalizeArticle(raw: string, articleTitle = 'Video tutorial') {
 
   groupNumbered(doc)
   groupSteps(doc)
+  stripListDashes(doc)
   enrichParagraphs(doc)
 
   const frames = Array.from(doc.body.querySelectorAll('iframe'))
