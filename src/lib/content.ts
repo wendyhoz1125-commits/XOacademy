@@ -49,6 +49,7 @@ const DESCRIPTION_FIXES: Record<string, string> = {
   'understanding-the-big-picture': 'A one-minute intro to the idea behind XO Scheduler, and why it plans differently.',
   'settings-and-environment': 'Need to adjust fundamentals in the system, such as properties or sets? This is the right place.',
   dailies: 'Learn how to deal with dailies.',
+  'frequently-asked-questions': 'Find answers to commonly asked questions and gain clarity on various aspects of XO Scheduler.',
   'get-ready-and-prepare-to-schedule': 'Set up everything you need to get started.',
 }
 
