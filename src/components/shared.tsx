@@ -1,6 +1,6 @@
 import { ArrowRight, Clock3, PlayCircle } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { ImageViewer, type ViewerImage } from '@/components/ImageViewer'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import {
@@ -210,6 +210,7 @@ export function ArticleBody({ html, title, gradient }: { html: string; title?: s
   const markup = useMemo(() => ({ __html: normalizeArticle(html, title).html }), [html, title])
   const root = useRef<HTMLDivElement>(null)
   const consent = useVideoConsent()
+  const navigate = useNavigate()
   const [image, setImage] = useState<ViewerImage | null>(null)
   const [viewing, setViewing] = useState(false)
   const opener = useRef<HTMLElement | null>(null)
@@ -236,6 +237,14 @@ export function ArticleBody({ html, title, gradient }: { html: string; title?: s
 
   const onClick = (event: React.MouseEvent) => {
     const target = event.target as Element
+    // Links to other articles change page without reloading the site; modified clicks keep their usual meaning.
+    const reference = target.closest<HTMLAnchorElement>('a[data-article]')
+    if (reference) {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      navigate(`/articles/${reference.dataset.article}`)
+      return
+    }
     const shot = target.closest<HTMLButtonElement>('button.shot-open')
     const picture = shot?.querySelector('img')
     if (shot && picture) {

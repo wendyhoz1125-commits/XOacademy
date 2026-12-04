@@ -46,19 +46,35 @@ const DESCRIPTION_FIXES: Record<string, string> = {
   'get-ready-and-prepare-to-schedule': 'Set up everything you need to get started.',
 }
 
+// References in the source copy that name an article by a title it does not have, and the article they mean.
+const CROSS_REFERENCES: Record<string, string> = {
+  'How to Import Resources from Excel': 'import-resources-to-xo',
+}
+
+function linkReferences(html: string) {
+  return Object.entries(CROSS_REFERENCES).reduce((result, [wrongTitle, slug]) => {
+    const target = data.articles.find((a) => a.slug === slug)
+    // If the article is gone, the sentence is left as published.
+    if (!target) return result
+    const link = `<a href="${import.meta.env.BASE_URL}articles/${slug}" data-article="${slug}">${stripEmoji(target.title)}</a>`
+    return result.replaceAll(wrongTitle, link)
+  }, html)
+}
+
 export const categories: Category[] = data.categories
   .map((c) => ({ ...c, description: DESCRIPTION_FIXES[c.slug] ?? c.description }))
   .sort((a, b) => a.order - b.order)
 
 export const articles: Article[] = data.articles.map((a) => {
-  const plainText = toPlainText(a.html)
+  const html = linkReferences(a.html)
+  const plainText = toPlainText(html)
   return {
     slug: a.slug,
     categorySlug: a.categorySlug,
     title: stripEmoji(a.title),
     excerpt: a.excerpt ?? '',
-    html: a.html,
-    hasVideo: a.html.includes('<iframe'),
+    html,
+    hasVideo: html.includes('<iframe'),
     minutes: Math.max(1, Math.ceil(plainText.split(' ').length / 200)),
     updatedAt: a.updatedAt,
     plainText,
