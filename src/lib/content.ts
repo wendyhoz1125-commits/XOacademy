@@ -39,8 +39,14 @@ const toPlainText = (html: string) =>
     .replace(/\s+/g, ' ')
     .trim()
 
-// Obvious corrections to source copy. Everything else is shown as published.
+// Names chosen for this site instead of the ones in the source. Page addresses keep the original slug.
+const CATEGORY_NAMES: Record<string, string> = {
+  'understanding-the-big-picture': 'Start here: How XO thinks',
+}
+
+// Obvious corrections to source copy, and descriptions rewritten for this site. Everything else is shown as published.
 const DESCRIPTION_FIXES: Record<string, string> = {
+  'understanding-the-big-picture': 'A one-minute intro to the idea behind XO Scheduler, and why it plans differently.',
   'settings-and-environment': 'Need to adjust fundamentals in the system, such as properties or sets? This is the right place.',
   dailies: 'Learn how to deal with dailies.',
   'get-ready-and-prepare-to-schedule': 'Set up everything you need to get started.',
@@ -71,7 +77,7 @@ function linkReferences(html: string) {
 }
 
 export const categories: Category[] = data.categories
-  .map((c) => ({ ...c, description: DESCRIPTION_FIXES[c.slug] ?? c.description }))
+  .map((c) => ({ ...c, name: CATEGORY_NAMES[c.slug] ?? c.name, description: DESCRIPTION_FIXES[c.slug] ?? c.description }))
   .sort((a, b) => a.order - b.order)
 
 export const articles: Article[] = data.articles.map((a) => {
