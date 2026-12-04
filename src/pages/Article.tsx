@@ -1,6 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { TOC_MIN_SECTIONS, TocAccordion, TocSidebar } from '@/components/ArticleToc'
 import { ArticleBody, ArticleMeta, CategoryArticleNav, Crumbs, Kicker, PageContainer, useTitle } from '@/components/shared'
+import { normalizeArticle } from '@/lib/article'
 import { articlesIn, categoryArt, getArticle, getCategory, groupOf, type Article as ArticleType } from '@/lib/content'
 import { rememberArticle } from '@/lib/recent'
 import { cn } from '@/lib/utils'
@@ -27,7 +29,9 @@ export function Article() {
   useEffect(() => {
     if (article) rememberArticle(article.slug)
   }, [article])
+  const headings = useMemo(() => (article ? normalizeArticle(article.html, article.title).headings : []), [article])
   if (!article) return <NotFound />
+  const long = headings.length >= TOC_MIN_SECTIONS
 
   const category = getCategory(article.categorySlug)
   const siblings = articlesIn(article.categorySlug)
@@ -43,7 +47,12 @@ export function Article() {
           { label: article.title },
         ]}
       />
-      <div className="mt-7 grid gap-10 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-14">
+      <div
+        className={cn(
+          'mt-7 grid gap-10 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-14',
+          long && 'xl:grid-cols-[15rem_minmax(0,1fr)_14rem] xl:gap-8',
+        )}
+      >
         <aside className="hidden lg:block">
           <nav aria-labelledby="in-category" className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pb-6">
             <p id="in-category" className="mb-2 px-3 text-xs font-semibold tracking-[0.06em] text-muted-foreground uppercase">
@@ -67,6 +76,8 @@ export function Article() {
             </div>
           </header>
 
+          {long && <TocAccordion key={article.slug} headings={headings} className="mt-5" />}
+
           <div className="mt-7">
             <ArticleBody html={article.html} title={article.title} gradient={categoryArt(article.categorySlug).gradient} />
           </div>
@@ -76,6 +87,8 @@ export function Article() {
             <SiblingLink article={siblings[index + 1]} direction="next" />
           </nav>
         </article>
+
+        {long && <TocSidebar key={article.slug} headings={headings} />}
       </div>
     </PageContainer>
   )

@@ -362,6 +362,19 @@ function videoCover(doc: Document, source: { play: string; poster: string | null
   return button
 }
 
+// Gives every section title an address and lists them, in the order they appear.
+function outline(doc: Document): Heading[] {
+  const used = new Set<string>()
+  return Array.from(doc.body.querySelectorAll('h2')).map((h2) => {
+    const text = h2.textContent?.trim() ?? ''
+    let id = 'part-' + (slugify(text) || 'section')
+    while (used.has(id)) id += '-2'
+    used.add(id)
+    h2.id = id
+    return { id, text }
+  })
+}
+
 export function normalizeArticle(raw: string, articleTitle = 'Video tutorial') {
   const clean = DOMPurify.sanitize(raw, {
     ADD_TAGS: ['iframe'],
@@ -376,8 +389,6 @@ export function normalizeArticle(raw: string, articleTitle = 'Video tutorial') {
   embedYoutubeLinks(doc)
   titlesAsHeadings(doc)
 
-  const headings: Heading[] = []
-  const used = new Set<string>()
 
   for (const el of Array.from(doc.body.children)) {
     if (el.tagName !== 'P' || el.querySelector('img,iframe,a')) continue
@@ -391,14 +402,7 @@ export function normalizeArticle(raw: string, articleTitle = 'Video tutorial') {
         continue
       }
       const isSection = (hasEmoji || SECTION_NAMES.test(text)) && !/^\d+\)/.test(text)
-      const heading = replaceTag(el, isSection ? 'h2' : 'h3', text, doc)
-      if (isSection) {
-        let id = slugify(text) || 'section'
-        while (used.has(id)) id += '-2'
-        used.add(id)
-        heading.id = id
-        headings.push({ id, text })
-      }
+      replaceTag(el, isSection ? 'h2' : 'h3', text, doc)
     } else if (CALLOUT_EMOJI.test(raw)) {
       const callout = replaceTag(el, 'p', text, doc)
       const kind = CALLOUT_KINDS[raw.match(CALLOUT_EMOJI)?.[1] ?? ''] ?? CALLOUT_KINDS['📌']
@@ -467,6 +471,8 @@ export function normalizeArticle(raw: string, articleTitle = 'Video tutorial') {
 
   wrapSections(doc)
   addIcons(doc)
+
+  const headings = outline(doc)
 
   return { html: doc.body.innerHTML, headings }
 }

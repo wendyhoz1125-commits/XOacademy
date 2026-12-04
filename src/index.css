@@ -749,3 +749,8 @@
     opacity: 1;
   }
 }
+
+/* Section links land below the sticky header. */
+.article-body h2 {
+  scroll-margin-top: 2rem;
+}
