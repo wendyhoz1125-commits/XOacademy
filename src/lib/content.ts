@@ -46,6 +46,15 @@ const DESCRIPTION_FIXES: Record<string, string> = {
   'get-ready-and-prepare-to-schedule': 'Set up everything you need to get started.',
 }
 
+// One format for every title: "Topic: Detail", with the number after the topic in a series
+// ("Create a Curriculum 1: Building the Layout"). Questions and plain titles stay as they are.
+function formatTitle(raw: string) {
+  return stripEmoji(raw)
+    .replace(/\s+[–—-]\s+Part\s+(\d+)\s*:\s*/, ' $1: ')
+    .replace(/\s+[–—-]\s+/, ': ')
+    .replace(/:\s+.*\(Overview\)$/, ': Overview')
+}
+
 // References in the source copy that name an article by a title it does not have, and the article they mean.
 const CROSS_REFERENCES: Record<string, string> = {
   'How to Import Resources from Excel': 'import-resources-to-xo',
@@ -56,7 +65,7 @@ function linkReferences(html: string) {
     const target = data.articles.find((a) => a.slug === slug)
     // If the article is gone, the sentence is left as published.
     if (!target) return result
-    const link = `<a href="${import.meta.env.BASE_URL}articles/${slug}" data-article="${slug}">${stripEmoji(target.title)}</a>`
+    const link = `<a href="${import.meta.env.BASE_URL}articles/${slug}" data-article="${slug}">${formatTitle(target.title)}</a>`
     return result.replaceAll(wrongTitle, link)
   }, html)
 }
@@ -71,7 +80,7 @@ export const articles: Article[] = data.articles.map((a) => {
   return {
     slug: a.slug,
     categorySlug: a.categorySlug,
-    title: stripEmoji(a.title),
+    title: formatTitle(a.title),
     excerpt: a.excerpt ?? '',
     html,
     hasVideo: html.includes('<iframe'),
